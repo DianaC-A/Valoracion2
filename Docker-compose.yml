@@ -1,0 +1,44 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: taller_app
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    networks:
+      - taller_network
+
+  web:
+    image: nginx:alpine
+    container_name: taller_web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www
+      - ./default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - taller_network
+
+  database:
+    image: mysql:8.0
+    container_name: taller_database
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: sistema_taller
+      MYSQL_USER: taller_user
+      MYSQL_PASSWORD: taller123
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    networks:
+      - taller_network
+
+networks:
+  taller_network:
+    driver: bridge
